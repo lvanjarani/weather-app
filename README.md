@@ -16,7 +16,7 @@ A simple weather application that allows users to search for weather information
 2. Replace `'YOUR_API_KEY_HERE'` in `script.js` with your actual API key.
 3. Open `index.html` in a web browser.
 
-## Usage
+## Usages
 
 - Enter a city name in the input field and click "Search".
 - The weather information will be displayed below.
