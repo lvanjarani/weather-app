@@ -3,829 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather App..</title>
-    <style> 
-        :root {
-            --bg-color: #f0f0f0;
-            --text-color: #333;
-            --container-bg: #fff;
-            --input-bg: #eee;
-            --button-bg: #007bff;
-            --button-text: #fff;
-            --error-color: #ff0000;
-        }
-
-        body.dark-mode {
-            --bg-color: #333;
-            --text-color: #f0f0f0;
-            --container-bg: #444;
-            --input-bg: #555;
-            --button-bg: #0056b3;
-            --error-color: #ff6666;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        body.dark-mode {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: var(--text-color);
-        }
-
-        .app-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            color: white;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-
-        .search-section {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
-
-        .search {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            position: relative;
-        }
-
-        .suggestions {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid #ccc;
-            border-radius: 10px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 10;
-            display: none;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .suggestion-item {
-            padding: 12px;
-            cursor: pointer;
-            border-bottom: 1px solid #eee;
-            transition: background-color 0.2s;
-        }
-
-        .suggestion-item:hover {
-            background-color: #f8f9fa;
-        }
-
-        .suggestion-item:last-child {
-            border-bottom: none;
-        }
-
-        #city-input {
-            flex: 1;
-            max-width: 400px;
-            padding: 12px 20px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 25px;
-            background: rgba(255, 255, 255, 0.9);
-            color: #333;
-            font-size: 16px;
-        }
-
-        .controls {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .popular-cities {
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .popular-cities h3 {
-            color: white;
-            margin-bottom: 15px;
-        }
-
-        .city-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 10px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .city-btn {
-            padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s ease;
-        }
-
-        .city-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .loading {
-            text-align: center;
-            color: white;
-            margin: 40px 0;
-        }
-
-        .spinner {
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            border-top: 4px solid white;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .weather-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .weather-card, .forecast-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            color: #333;
-        }
-
-        .current-weather h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #2c3e50;
-        }
-
-        .weather-main {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-
-        .weather-main img {
-            width: 80px;
-            height: 80px;
-        }
-
-        .temp-details {
-            margin-left: 20px;
-        }
-
-        .temperature {
-            font-size: 3rem;
-            font-weight: 300;
-            color: #2c3e50;
-        }
-
-        .description {
-            font-size: 1.2rem;
-            color: #7f8c8d;
-            text-transform: capitalize;
-        }
-
-        .weather-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-        }
-
-        .detail {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid #ecf0f1;
-        }
-
-        .label {
-            font-weight: 600;
-            color: #34495e;
-        }
-
-        .value {
-            color: #2c3e50;
-        }
-
-        .forecast-card h3 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #2c3e50;
-        }
-
-        .forecast {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 10px;
-        }
-
-        .forecast-day {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            min-width: 120px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .forecast-day img {
-            width: 50px;
-            height: 50px;
-        }
-
-        .favorites-section {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .favorites-section h3 {
-            color: white;
-            text-align: center;
-            margin-bottom: 15px;
-        }
-
-        .favorites-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .favorite-item {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .favorite-item button {
-            background: none;
-            border: none;
-            color: white;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        .error {
-            text-align: center;
-            color: #e74c3c;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-
-        @media (min-width: 768px) {
-            .weather-section {
-                grid-template-columns: 2fr 1fr;
-            }
-            .forecast-card {
-                grid-column: 1 / -1;
-            }
-        }
-    </style>
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="app-container">
-        <header>
-            <h1>🌤️ Advanced Weather App</h1>
-            <p>Get accurate weather forecasts with live search and premium features</p>
-        </header>
-        
-        <div class="search-section">
-            <div class="search">
-                <input type="text" id="city-input" placeholder="Search for a city..." autocomplete="off">
-                <div id="suggestions" class="suggestions"></div>
-                <button id="search-btn">🔍</button>
-                <button id="gps-btn">📍 GPS</button>
-            </div>
-            <div class="controls">
-                <button id="unit-toggle">°C / °F</button>
-                <button id="dark-mode-toggle">☀️ / 🌙</button>
-                <button id="favorite-btn" style="display: none;">❤️ Favorite</button>
-            </div>
-        </div>
+    <div class="sky"></div>
+    <main class="app-shell">
+        <section class="hero-card">
+            <div class="hero-copy">
+                <p class="eyebrow">Weather App</p>
+                <h1>Check the sky before you step outside.</h1>
+                <p class="intro">
+                    A simple weather dashboard layout with today's forecast,
+                    hourly conditions, and a 5-day outlook.
+                </p>
 
-        <div class="popular-cities">
-            <h3>Popular Cities</h3>
-            <div class="city-grid">
-                <button class="city-btn" data-city="New York">New York</button>
-                <button class="city-btn" data-city="London">London</button>
-                <button class="city-btn" data-city="Tokyo">Tokyo</button>
-                <button class="city-btn" data-city="Paris">Paris</button>
-                <button class="city-btn" data-city="Sydney">Sydney</button>
-                <button class="city-btn" data-city="Mumbai">Mumbai</button>
+                <form class="search-bar" id="weather-form">
+                    <input id="city-input" type="text" placeholder="Search city" autocomplete="off">
+                    <button type="submit">Search</button>
+                </form>
+                <p class="search-note">
+                    Try: Hyderabad, Mumbai, Delhi, Bengaluru, Chennai
+                </p>
+                <p class="status-message" id="status-message" aria-live="polite"></p>
             </div>
-        </div>
 
-        <div id="loading" class="loading" style="display: none;">
-            <div class="spinner"></div>
-            <p>Loading weather data.....</p>
-        </div>
-
-        <div id="weather-section" class="weather-section" style="display: none;">
-            <div class="weather-card current-weather">
-                <h2 id="location"></h2>
-                <div class="weather-main">
-                    <div id="weather-icon"></div>
-                    <div class="temp-details">
-                        <div id="temperature" class="temperature"></div>
-                        <div id="description" class="description"></div>
+            <div class="temp-panel">
+                <p class="location" id="location">Hyderabad, India</p>
+                <div class="temp-row">
+                    <span class="weather-icon" id="weather-icon">&#9728;</span>
+                    <div>
+                        <h2 id="temperature">29&deg;C</h2>
+                        <p id="condition">Sunny with light breeze</p>
                     </div>
                 </div>
-                <div class="weather-details">
-                    <div class="detail">
-                        <span class="label">Humidity</span>
-                        <span id="humidity" class="value"></span>
+                <div class="mini-stats">
+                    <div>
+                        <span>Humidity</span>
+                        <strong id="humidity">54%</strong>
                     </div>
-                    <div class="detail">
-                        <span class="label">Wind</span>
-                        <span id="wind" class="value"></span>
+                    <div>
+                        <span>Wind</span>
+                        <strong id="wind">12 km/h</strong>
                     </div>
-                    <div class="detail">
-                        <span class="label">Air Quality</span>
-                        <span id="air-quality" class="value"></span>
-                    </div>
-                    <div class="detail">
-                        <span class="label">UV Index</span>
-                        <span id="uv-index" class="value"></span>
-                    </div>
-                    <div class="detail">
-                        <span class="label">Sunrise</span>
-                        <span id="sunrise" class="value"></span>
-                    </div>
-                    <div class="detail">
-                        <span class="label">Sunset</span>
-                        <span id="sunset" class="value"></span>
+                    <div>
+                        <span>Feels like</span>
+                        <strong id="feels-like">31&deg;C</strong>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="forecast-card">
+        <section class="content-grid">
+            <article class="panel">
+                <div class="panel-head">
+                    <h3>Today Highlights</h3>
+                    <span id="updated-time">Updated 3:00 PM</span>
+                </div>
+                <div class="highlight-grid">
+                    <div class="highlight-card warm">
+                        <span>UV Index</span>
+                        <strong id="uv-index">7.4</strong>
+                        <p id="uv-text">High protection needed</p>
+                    </div>
+                    <div class="highlight-card cool">
+                        <span>Rain Chance</span>
+                        <strong id="rain-chance">12%</strong>
+                        <p id="rain-text">Dry conditions expected</p>
+                    </div>
+                    <div class="highlight-card dusk">
+                        <span>Sunset</span>
+                        <strong id="sunset">6:34 PM</strong>
+                        <p id="sunset-text">Golden hour starts soon</p>
+                    </div>
+                    <div class="highlight-card air">
+                        <span>Air Quality</span>
+                        <strong id="air-quality">42 AQI</strong>
+                        <p id="air-text">Fresh and comfortable</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-head">
+                    <h3>Hourly Forecast</h3>
+                    <span>Next 6 hours</span>
+                </div>
+                <div class="hourly-strip" id="hourly-forecast"></div>
+            </article>
+        </section>
+
+        <section class="panel forecast-panel">
+            <div class="panel-head">
                 <h3>5-Day Forecast</h3>
-                <div id="forecast" class="forecast"></div>
+                <span>Weekly trend</span>
             </div>
-        </div>
+            <div class="forecast-grid" id="daily-forecast"></div>
+        </section>
+    </main>
 
-        <div id="favorites-section" class="favorites-section" style="display: none;">
-            <h3>Your Favorite Cities</h3>
-            <div id="favorites-list" class="favorites-list"></div>
-        </div>
-
-        <div id="error-message" class="error"></div>
-    </div>
-    <script>
-        const apiKey = 'YOUR_API_KEY_HERE'; // Replace with your OpenWeatherMap API key
-        const currentWeatherUrl = 'https://api.openweathermap.org/data/2.5/weather';
-        const forecastUrl = 'https://api.openweathermap.org/data/2.5/forecast';
-
-        let units = 'metric'; // 'metric' or 'imperial'
-        let unitSymbol = '°C';
-
-        const cityInput = document.getElementById('city-input');
-        const searchBtn = document.getElementById('search-btn');
-        const gpsBtn = document.getElementById('gps-btn');
-        const unitToggle = document.getElementById('unit-toggle');
-        const darkModeToggle = document.getElementById('dark-mode-toggle');
-        const suggestionsDiv = document.getElementById('suggestions');
-        const weatherIcon = document.getElementById('weather-icon');
-        const temperature = document.getElementById('temperature');
-        const humidity = document.getElementById('humidity');
-        const wind = document.getElementById('wind');
-        const forecastDiv = document.getElementById('forecast');
-        const errorMessage = document.getElementById('error-message');
-        const geocodingUrl = 'https://api.openweathermap.org/geo/1.0/direct';
-
-        let debounceTimer;
-
-        searchBtn.addEventListener('click', () => {
-            const city = cityInput.value.trim();
-            if (city) {
-                fetchWeatherByCity(city);
-            }
-        });
-
-        cityInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                const city = cityInput.value.trim();
-                if (city) {
-                    fetchWeatherByCity(city);
-                }
-            }
-        });
-
-        gpsBtn.addEventListener('click', () => {
-            getCurrentLocation();
-        });
-
-        unitToggle.addEventListener('click', () => {
-            units = units === 'metric' ? 'imperial' : 'metric';
-            unitSymbol = units === 'metric' ? '°C' : '°F';
-            unitToggle.textContent = units === 'metric' ? '°C / °F' : '°F / °C';
-            const city = cityInput.value.trim();
-            if (city) {
-                fetchWeatherByCity(city);
-            }
-        });
-
-        darkModeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-            localStorage.setItem('theme', theme);
-            darkModeToggle.textContent = theme === 'dark' ? '☀️ / 🌙' : '🌙 / ☀️';
-        });
-
-        const storedTheme = localStorage.getItem('theme');
-        if (storedTheme === 'dark') {
-            document.body.classList.add('dark-mode');
-            darkModeToggle.textContent = '☀️ / 🌙';
-        } else {
-            darkModeToggle.textContent = '🌙 / ☀️';
-        }
-
-        const airPollutionUrl = 'https://api.openweathermap.org/data/2.5/air_pollution';
-
-        let favorites = JSON.parse(localStorage.getItem('weatherFavorites')) || [];
-
-        const loading = document.getElementById('loading');
-        const weatherSection = document.getElementById('weather-section');
-        const location = document.getElementById('location');
-        const description = document.getElementById('description');
-        const airQuality = document.getElementById('air-quality');
-        const uvIndex = document.getElementById('uv-index');
-        const sunrise = document.getElementById('sunrise');
-        const sunset = document.getElementById('sunset');
-        const favoriteBtn = document.getElementById('favorite-btn');
-        const favoritesSection = document.getElementById('favorites-section');
-        const favoritesList = document.getElementById('favorites-list');
-
-        cityInput.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            const query = cityInput.value.trim();
-            if (query.length > 2) {
-                debounceTimer = setTimeout(() => {
-                    fetchCitySuggestions(query);
-                }, 300);
-            } else {
-                suggestionsDiv.style.display = 'none';
-            }
-        });
-
-        cityInput.addEventListener('focus', () => {
-            if (suggestionsDiv.innerHTML) {
-                suggestionsDiv.style.display = 'block';
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!cityInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
-                suggestionsDiv.style.display = 'none';
-            }
-        });
-
-        const cityButtons = document.querySelectorAll('.city-btn');
-        cityButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const city = btn.getAttribute('data-city');
-                cityInput.value = city;
-                fetchWeatherByCity(city);
-            });
-        });
-
-        favoriteBtn.addEventListener('click', () => {
-            const city = cityInput.value.trim();
-            if (city) {
-                toggleFavorite(city);
-            }
-        });
-
-        // Load favorites on page load
-        displayFavorites();
-
-        async function fetchWeatherByCity(city) {
-            loading.style.display = 'block';
-            weatherSection.style.display = 'none';
-            errorMessage.textContent = '';
-            try {
-                const response = await fetch(`${currentWeatherUrl}?q=${city}&appid=${apiKey}&units=${units}`);
-                if (!response.ok) {
-                    throw new Error('City not found');
-                }
-                const data = await response.json();
-                await displayWeather(data);
-                await fetchAirQuality(data.coord.lat, data.coord.lon);
-                fetchForecast(city);
-                updateFavoriteButton(city);
-                loading.style.display = 'none';
-                weatherSection.style.display = 'grid';
-            } catch (error) {
-                loading.style.display = 'none';
-                errorMessage.textContent = error.message;
-                clearWeather();
-            }
-        }
-
-        async function fetchWeatherByCoords(lat, lon) {
-            loading.style.display = 'block';
-            weatherSection.style.display = 'none';
-            errorMessage.textContent = '';
-            try {
-                const response = await fetch(`${currentWeatherUrl}?lat=${lat}&lon=${lon}&appid=${apiKey}&units=${units}`);
-                if (!response.ok) {
-                    throw new Error('Unable to get weather for your location');
-                }
-                const data = await response.json();
-                await displayWeather(data);
-                await fetchAirQuality(lat, lon);
-                fetchForecastByCoords(lat, lon);
-                updateFavoriteButton(`${data.name}, ${data.sys.country}`);
-                loading.style.display = 'none';
-                weatherSection.style.display = 'grid';
-            } catch (error) {
-                loading.style.display = 'none';
-                errorMessage.textContent = error.message;
-                clearWeather();
-            }
-        }
-
-        async function fetchForecast(city) {
-            try {
-                const response = await fetch(`${forecastUrl}?q=${city}&appid=${apiKey}&units=${units}`);
-                if (!response.ok) {
-                    throw new Error('Forecast not available');
-                }
-                const data = await response.json();
-                displayForecast(data);
-            } catch (error) {
-                forecastDiv.style.display = 'none';
-            }
-        }
-
-        async function fetchForecastByCoords(lat, lon) {
-            try {
-                const response = await fetch(`${forecastUrl}?lat=${lat}&lon=${lon}&appid=${apiKey}&units=${units}`);
-                if (!response.ok) {
-                    throw new Error('Forecast not available');
-                }
-                const data = await response.json();
-                displayForecast(data);
-            } catch (error) {
-                forecastDiv.style.display = 'none';
-            }
-        }
-
-        function getCurrentLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const lat = position.coords.latitude;
-                        const lon = position.coords.longitude;
-                        fetchWeatherByCoords(lat, lon);
-                    },
-                    (error) => {
-                        errorMessage.textContent = 'Unable to get your location. Please allow location access.';
-                    }
-                );
-            } else {
-                errorMessage.textContent = 'Geolocation is not supported by this browser.';
-            }
-        }
-
-        function displayWeather(data) {
-            const cityName = `${data.name}, ${data.sys.country}`;
-            location.textContent = cityName;
-            cityInput.value = cityName;
-            const iconCode = data.weather[0].icon;
-            weatherIcon.innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" alt="${data.weather[0].description}">`;
-            temperature.textContent = `${data.main.temp}${unitSymbol}`;
-            description.textContent = data.weather[0].description;
-            humidity.textContent = `${data.main.humidity}%`;
-            wind.textContent = `${data.wind.speed} ${units === 'metric' ? 'm/s' : 'mph'}`;
-
-            // Sunrise/Sunset
-            const sunriseTime = new Date(data.sys.sunrise * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-            const sunsetTime = new Date(data.sys.sunset * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-            sunrise.textContent = sunriseTime;
-            sunset.textContent = sunsetTime;
-
-            // UV Index (approximate based on location and time)
-            const uv = calculateUVIndex(data.coord.lat, data.coord.lon, data.dt);
-            uvIndex.textContent = uv;
-        }
-
-        function displayForecast(data) {
-            const dailyForecasts = {};
-            data.list.forEach(item => {
-                const date = new Date(item.dt * 1000);
-                const day = date.toDateString();
-                if (!dailyForecasts[day]) {
-                    dailyForecasts[day] = {
-                        temps: [],
-                        icons: [],
-                        descriptions: []
-                    };
-                }
-                dailyForecasts[day].temps.push(item.main.temp);
-                dailyForecasts[day].icons.push(item.weather[0].icon);
-                dailyForecasts[day].descriptions.push(item.weather[0].description);
-            });
-
-            const days = Object.keys(dailyForecasts).slice(0, 5); // 5 days
-            forecastDiv.innerHTML = '';
-            days.forEach(day => {
-                const forecast = dailyForecasts[day];
-                const avgTemp = forecast.temps.reduce((a, b) => a + b) / forecast.temps.length;
-                const icon = forecast.icons[Math.floor(forecast.icons.length / 2)]; // Midday icon
-                const desc = forecast.descriptions[Math.floor(forecast.descriptions.length / 2)];
-                const dayDiv = document.createElement('div');
-                dayDiv.className = 'forecast-day';
-                dayDiv.innerHTML = `
-                    <div>${new Date(day).toLocaleDateString('en', { weekday: 'short' })}</div>
-                    <img src="https://openweathermap.org/img/wn/${icon}.png" alt="${desc}">
-                    <div>${Math.round(avgTemp)}${unitSymbol}</div>
-                `;
-                forecastDiv.appendChild(dayDiv);
-            });
-            forecastDiv.style.display = 'flex';
-        }
-
-        async function fetchCitySuggestions(query) {
-            try {
-                const response = await fetch(`${geocodingUrl}?q=${query}&limit=5&appid=${apiKey}`);
-                if (!response.ok) {
-                    throw new Error('Suggestions not available');
-                }
-                const data = await response.json();
-                displaySuggestions(data);
-            } catch (error) {
-                suggestionsDiv.style.display = 'none';
-            }
-        }
-
-        function displaySuggestions(cities) {
-            suggestionsDiv.innerHTML = '';
-            if (cities.length === 0) {
-                suggestionsDiv.style.display = 'none';
-                return;
-            }
-            cities.forEach(city => {
-                const option = document.createElement('div');
-                option.className = 'suggestion-item';
-                option.textContent = `${city.name}, ${city.country}`;
-                option.addEventListener('click', () => {
-                    cityInput.value = `${city.name}, ${city.country}`;
-                    suggestionsDiv.style.display = 'none';
-                    fetchWeatherByCity(city.name);
-                });
-                suggestionsDiv.appendChild(option);
-            });
-            suggestionsDiv.style.display = 'block';
-        }
-
-        async function fetchAirQuality(lat, lon) {
-            try {
-                const response = await fetch(`${airPollutionUrl}?lat=${lat}&lon=${lon}&appid=${apiKey}`);
-                if (!response.ok) {
-                    airQuality.textContent = 'N/A';
-                    return;
-                }
-                const data = await response.json();
-                const aqi = data.list[0].main.aqi;
-                const aqiLabels = ['Good', 'Fair', 'Moderate', 'Poor', 'Very Poor'];
-                airQuality.textContent = aqiLabels[aqi - 1] || 'Unknown';
-            } catch (error) {
-                airQuality.textContent = 'N/A';
-            }
-        }
-
-        function calculateUVIndex(lat, lon, timestamp) {
-            // Simplified UV calculation (real UV requires more complex formulas)
-            const date = new Date(timestamp * 1000);
-            const month = date.getMonth() + 1;
-            const latRad = lat * Math.PI / 180;
-
-            // Rough estimation based on latitude and season
-            let baseUV = 10 - Math.abs(lat) / 10;
-            if (month >= 6 && month <= 8) baseUV += 2; // Summer boost
-            if (month >= 12 || month <= 2) baseUV -= 2; // Winter reduction
-
-            return Math.max(0, Math.min(11, Math.round(baseUV)));
-        }
-
-        function toggleFavorite(city) {
-            const index = favorites.indexOf(city);
-            if (index > -1) {
-                favorites.splice(index, 1);
-            } else {
-                favorites.push(city);
-            }
-            localStorage.setItem('weatherFavorites', JSON.stringify(favorites));
-            updateFavoriteButton(city);
-            displayFavorites();
-        }
-
-        function updateFavoriteButton(city) {
-            const isFavorite = favorites.includes(city);
-            favoriteBtn.textContent = isFavorite ? '💔 Unfavorite' : '❤️ Favorite';
-            favoriteBtn.style.display = 'inline-block';
-        }
-
-        function displayFavorites() {
-            favoritesList.innerHTML = '';
-            if (favorites.length > 0) {
-                favoritesSection.style.display = 'block';
-                favorites.forEach(city => {
-                    const item = document.createElement('div');
-                    item.className = 'favorite-item';
-                    item.innerHTML = `
-                        <span>${city}</span>
-                        <button onclick="fetchWeatherByCity('${city}')">View</button>
-                        <button onclick="removeFavorite('${city}')">×</button>
-                    `;
-                    favoritesList.appendChild(item);
-                });
-            } else {
-                favoritesSection.style.display = 'none';
-            }
-        }
-
-        function clearWeather() {
-            weatherSection.style.display = 'none';
-            favoriteBtn.style.display = 'none';
-        }
-
-        // Load favorites on page load
-        displayFavorites();
-    </script>
+    <script src="script.js"></script>
 </body>
-</html> 
+</html>
